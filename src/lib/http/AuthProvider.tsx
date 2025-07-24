@@ -23,13 +23,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const response = await authLogin(payload)
 
-      console.log('Resposta da API:', response)
-
       if (!response.success || !response.token) {
         throw new Error('Login falhou')
       }
 
-      console.log('Salvando token no localStorage:', response.token)
       localStorage.setItem('token', response.token)
 
       setIsAuthenticated(true)
