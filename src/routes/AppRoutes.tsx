@@ -4,6 +4,7 @@ import { useAuth } from '../lib/http/useAuth'
 import LoginPage from '../pages/LoginPage'
 import HotelsPage from '../pages/HotelsPage'
 import HomePage from '../pages/HomePage'
+import HotelDetailPage from '../pages/HotelDetails'
 
 const PrivateRoute = () => {
   const { isAuthenticated } = useAuth()
@@ -19,6 +20,7 @@ const AppRoutes = () => {
       <Route path="/" element={<HomePage />} />
       <Route element={<PrivateRoute />}>
         <Route path="/hotels" element={<HotelsPage />} />
+        <Route path="/hotels/:place_id" element={<HotelDetailPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

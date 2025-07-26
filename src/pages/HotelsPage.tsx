@@ -24,32 +24,63 @@ const HotelsPage = () => {
     try {
       const response = await hotelAPI.getHotels({ limit, offset, ...filters })
       const hotelList: Hotel[] = response.data
-
-      const cities = Array.from(new Set(hotelList.map(h => h.municipio_fornecedor_auxiliar).filter(Boolean)))
-      const countries = Array.from(new Set(hotelList.map(h => h.pais_fornecedor_auxiliar).filter(Boolean)))
-      const ratings = Array.from(new Set(hotelList.map(h => h.rating).filter(Boolean)))
-      const names = Array.from(new Set(hotelList.map(h => h.nome_hotel_auxiliar).filter(Boolean)))
-
-
-      console.log('response.pagination.total');
-      console.log(response.pagination.total);
-
       setHotels(hotelList)
       setTotal(response.pagination.total)
-
-      setCityFilters(cities.map(city => ({ text: city, value: city })))
-      setCountryFilters(countries.map(country => ({ text: country, value: country })))
-      setRatingFilters(ratings.map(rating => ({ text: rating, value: rating })))
-      setNameFilters(names.map(name => ({ text: name, value: name })))
     } catch (err) {
       console.error('Erro ao buscar hotéis:', err)
     } finally {
       setLoading(false)
     }
   }
+
+  const loadAllFilters = async () => {
+    const allCountries = new Set<string>()
+    const allCities = new Set<string>()
+    const allRatings = new Set<string>()
+    const allNames = new Set<string>()
+
+    let offset = 0
+    let hasMore = true
+    const localLimit = 50
+
+    while (hasMore) {
+      try {
+        const response = await hotelAPI.getHotels({ limit: localLimit, offset })
+        const hotels = response.data
+
+        hotels.forEach(hotel => {
+          if (hotel.pais_fornecedor_auxiliar) allCountries.add(hotel.pais_fornecedor_auxiliar)
+          if (hotel.municipio_fornecedor_auxiliar) allCities.add(hotel.municipio_fornecedor_auxiliar)
+          if (hotel.rating) allRatings.add(hotel.rating)
+          if (hotel.nome_hotel_auxiliar) allNames.add(hotel.nome_hotel_auxiliar)
+        })
+
+        hasMore = response.pagination.hasMore
+        offset += localLimit
+      } catch (err) {
+        console.error('Erro ao carregar filtros globais:', err)
+        break
+      }
+    }
+
+    const sortedCountries = [...allCountries].sort((a, b) => a.localeCompare(b))
+    const sortedCities = [...allCities].sort((a, b) => a.localeCompare(b))
+    const sortedRatings = [...allRatings].sort((a, b) => a.localeCompare(b))
+    const sortedNames = [...allNames].sort((a, b) => a.localeCompare(b))
+
+    setCountryFilters(sortedCountries.map(c => ({ text: c, value: c })))
+    setCityFilters(sortedCities.map(c => ({ text: c, value: c })))
+    setRatingFilters(sortedRatings.map(r => ({ text: r, value: r })))
+    setNameFilters(sortedNames.map(n => ({ text: n, value: n })))
+  }
+
   useEffect(() => {
     loadHotels()
   }, [currentPage, filters])
+
+  useEffect(() => {
+    loadAllFilters()
+  }, [])
 
   const columns: TableColumnsType<Hotel> = [
     {
@@ -111,7 +142,7 @@ const HotelsPage = () => {
           pageSize: limit,
           onChange: setCurrentPage,
         }}
-        onChange={(pagination, filtersFromTable, sorter) => {
+        onChange={(pagination, filtersFromTable) => {
           setFilters((prev) => ({
             ...prev,
             name: (filtersFromTable.nome as string[] | undefined)?.[0] || '',

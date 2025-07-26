@@ -8,13 +8,20 @@ export type Hotel = {
   municipio_fornecedor_auxiliar: string;
   endereco_completo_auxiliar: string;
   pais_fornecedor_auxiliar: string;
+  telefone_fornecedor_auxiliar: string;
   cep_fornecedor_auxiliar: string;
   latitude_fornecedor_auxiliar: string;
   longitude_fornecedor_auxiliar: string;
   cadeia_auxiliar: string;
+  bookingUrl: string;
   rating: string;
+  rating_conforto: string;
+  rating_limpeza: string;
+  rating_localizacao: string;
   reviews: string;
   in_best_district_booking: string;
+  cnpj: string;
+  pointOfInterests: string;
   Estrelas: string;
   AddedDate: string;
 };
@@ -46,6 +53,11 @@ const hotelAPI = {
       }
     )
     return res.data
+  },
+
+  getHotelDetails: async (place_id: string): Promise<Hotel> => {
+    const res = await apiClient.get(`/api/hotels/${place_id}`)
+    return res.data.data
   }
 }
 
