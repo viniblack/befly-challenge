@@ -20,23 +20,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate()
 
   const login = async (payload: LoginRequest) => {
-    try {
-      const response = await authLogin(payload)
+  try {
+    const response = await authLogin(payload)
 
-      if (!response.success || !response.token) {
-        throw new Error('Login falhou')
-      }
-
-      localStorage.setItem('token', response.token)
-
-      setIsAuthenticated(true)
-      setToken(response.token)
-      navigate('/hotels')
-    } catch (err) {
-      console.error('Erro no login:', err)
-      throw new Error('Usuário ou senha inválidos.')
+    if (!response.success || !response.token) {
+      return false
     }
+
+    localStorage.setItem('token', response.token)
+    setIsAuthenticated(true)
+    setToken(response.token)
+    return true
+  } catch (err) {
+    console.error('Erro no login:', err)
+    return false
   }
+}
 
   const logout = () => {
     setToken(null)
